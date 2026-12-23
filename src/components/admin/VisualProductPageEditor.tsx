@@ -164,6 +164,12 @@ export default function VisualProductPageEditor({
     | { type: 'settings' };
 
   const [activeModal, setActiveModal] = useState<ModalType>(null);
+  const [isCroppingImage, setIsCroppingImage] = useState(false);
+
+  const closeModal = () => {
+    setActiveModal(null);
+    setIsCroppingImage(false);
+  };
 
   // Fetch available categories from API
   useEffect(() => {
@@ -219,7 +225,7 @@ export default function VisualProductPageEditor({
         },
       };
     });
-    setActiveModal(null);
+    closeModal();
     showToast('Image updated successfully!');
   };
 
@@ -774,12 +780,16 @@ export default function VisualProductPageEditor({
       ========================================================================== */}
       {activeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl shadow-2xl border border-neutral-200 w-full max-w-lg p-6 relative overflow-hidden animate-in zoom-in-95 duration-150">
+          <div
+            className={`bg-white rounded-2xl shadow-2xl border border-neutral-200 w-full p-6 relative max-h-[92vh] overflow-y-auto animate-in zoom-in-95 duration-150 transition-[max-width] ${
+              isCroppingImage ? 'max-w-4xl' : 'max-w-lg'
+            }`}
+          >
             
             {/* Close Button */}
             <button
-              onClick={() => setActiveModal(null)}
-              className="absolute top-4 right-4 p-1.5 text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 rounded-full transition-colors"
+              onClick={closeModal}
+              className="absolute top-4 right-4 p-1.5 text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 rounded-full transition-colors cursor-pointer z-10"
             >
               <X size={18} />
             </button>
@@ -1110,91 +1120,112 @@ export default function VisualProductPageEditor({
             {/* --- 7. IMAGE UPLOADER MODALS --- */}
             {activeModal.type === 'heroImage' && (
               <div className="space-y-4">
-                <h3 className="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-2">
+                <h3 className="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-2 pr-8">
                   Upload Hero Banner Image
                 </h3>
                 <VercelImageUploader
                   currentUrl={page_data.heroImage || product.image_url}
                   onImageUploaded={(url) => handleUpdateImage('heroImage', url)}
                   label="Hero Banner Image"
+                  recommendedAspect={16 / 9}
+                  recommendedAspectLabel="16:9 Hero"
+                  onCroppingChange={setIsCroppingImage}
                 />
               </div>
             )}
 
             {activeModal.type === 'landscape1' && (
               <div className="space-y-4">
-                <h3 className="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-2">
+                <h3 className="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-2 pr-8">
                   Upload Full Landscape Image (Row 1)
                 </h3>
                 <VercelImageUploader
                   currentUrl={gallery.landscape1}
                   onImageUploaded={(url) => handleUpdateImage('landscape1', url)}
                   label="Row 1 Landscape Image"
+                  recommendedAspect={16 / 7}
+                  recommendedAspectLabel="16:7 Landscape"
+                  onCroppingChange={setIsCroppingImage}
                 />
               </div>
             )}
 
             {activeModal.type === 'portrait1' && (
               <div className="space-y-4">
-                <h3 className="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-2">
+                <h3 className="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-2 pr-8">
                   Upload Perspective Image 1 (Row 2)
                 </h3>
                 <VercelImageUploader
                   currentUrl={gallery.portrait1}
                   onImageUploaded={(url) => handleUpdateImage('portrait1', url)}
                   label="Perspective Image 1"
+                  recommendedAspect={3 / 4}
+                  recommendedAspectLabel="3:4 Portrait"
+                  onCroppingChange={setIsCroppingImage}
                 />
               </div>
             )}
 
             {activeModal.type === 'portrait2' && (
               <div className="space-y-4">
-                <h3 className="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-2">
+                <h3 className="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-2 pr-8">
                   Upload Perspective Image 2 (Row 2)
                 </h3>
                 <VercelImageUploader
                   currentUrl={gallery.portrait2}
                   onImageUploaded={(url) => handleUpdateImage('portrait2', url)}
                   label="Perspective Image 2"
+                  recommendedAspect={3 / 4}
+                  recommendedAspectLabel="3:4 Portrait"
+                  onCroppingChange={setIsCroppingImage}
                 />
               </div>
             )}
 
             {activeModal.type === 'featureImage' && (
               <div className="space-y-4">
-                <h3 className="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-2">
+                <h3 className="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-2 pr-8">
                   Upload Workshop Prototype Photo (Row 3)
                 </h3>
                 <VercelImageUploader
                   currentUrl={gallery.feature}
                   onImageUploaded={(url) => handleUpdateImage('feature', url)}
                   label="Workshop Prototype Photo"
+                  recommendedAspect={16 / 11}
+                  recommendedAspectLabel="16:11 Workshop"
+                  onCroppingChange={setIsCroppingImage}
                 />
               </div>
             )}
 
             {activeModal.type === 'detail1' && (
               <div className="space-y-4">
-                <h3 className="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-2">
+                <h3 className="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-2 pr-8">
                   Upload Tall Template Photo (Row 4 Left)
                 </h3>
                 <VercelImageUploader
                   currentUrl={gallery.detail1}
                   onImageUploaded={(url) => handleUpdateImage('detail1', url)}
                   label="Tall Template Photo"
+                  recommendedAspect={4 / 5}
+                  recommendedAspectLabel="4:5 Template"
+                  onCroppingChange={setIsCroppingImage}
                 />
               </div>
             )}
 
             {activeModal.type === 'detail2' && (
               <div className="space-y-4">
-                <h3 className="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-2">
+                <h3 className="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-2 pr-8">
                   Upload Chiseling / Mortise Detail Photo (Row 4 Right)
                 </h3>
                 <VercelImageUploader
                   currentUrl={gallery.detail2}
                   onImageUploaded={(url) => handleUpdateImage('detail2', url)}
                   label="Detail Photo"
+                  recommendedAspect={4 / 3}
+                  recommendedAspectLabel="4:3 Detail"
+                  onCroppingChange={setIsCroppingImage}
                 />
               </div>
             )}
