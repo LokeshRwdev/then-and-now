@@ -13,6 +13,12 @@ import {
   Maximize2,
   AlertCircle,
 } from "lucide-react";
+import {
+  UPLOAD_IMAGE_QUALITY,
+  resolveCompressedMime,
+  buildImageFileName,
+  exportCanvasToBlob,
+} from "@/lib/imageCompression";
 
 export interface CropRect {
   /** Normalized 0..1 coordinates relative to the image dimensions */
@@ -93,21 +99,7 @@ function computeCenteredCrop(
 }
 
 function getSafeOutputMime(inputMime?: string): string {
-  if (inputMime === "image/png") return "image/png";
-  if (inputMime === "image/webp") return "image/webp";
-  return "image/jpeg";
-}
-
-function buildCroppedFileName(originalName: string, outputMime: string): string {
-  const ext =
-    outputMime === "image/png"
-      ? ".png"
-      : outputMime === "image/webp"
-        ? ".webp"
-        : ".jpg";
-  const base = originalName.replace(/\.[^/.]+$/, "").trim() || "image";
-  const cleanBase = base.endsWith("-cropped") ? base : `${base}-cropped`;
-  return `${cleanBase}${ext}`;
+  return resolveCompressedMime(inputMime);
 }
 
 export default function ImageCropper({
@@ -508,18 +500,16 @@ export default function ImageCropper({
         outputPx.sh,
       );
 
-      const outputMime = getSafeOutputMime(mimeType);
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob(
-          (b) => (b ? resolve(b) : reject(new Error("Failed to export cropped image."))),
-          outputMime,
-          outputMime === "image/png" ? undefined : 0.92,
-        );
-      });
+      const preferredMime = resolveCompressedMime(mimeType);
+      const { blob, mimeType: outputMime } = await exportCanvasToBlob(
+        canvas,
+        preferredMime,
+        UPLOAD_IMAGE_QUALITY,
+      );
 
       const croppedFile = new File(
         [blob],
-        buildCroppedFileName(fileName, outputMime),
+        buildImageFileName(fileName, outputMime, "-cropped"),
         { type: outputMime },
       );
 
@@ -797,6 +787,12 @@ export default function ImageCropper({
                   {rotationCount > 0 ? ` · ${rotationCount}°` : ""}
                 </span>
               </div>
+              <div className="flex items-center justify-between">
+                <span className="text-neutral-500">Quality</span>
+                <span className="font-mono text-neutral-800">
+                  {Math.round(UPLOAD_IMAGE_QUALITY * 100)}% retained
+                </span>
+              </div>
             </div>
           </div>
 
@@ -836,7 +832,7 @@ export default function ImageCropper({
               className="flex items-center gap-1.5 text-xs font-medium text-neutral-800 bg-neutral-100 hover:bg-neutral-200 px-3.5 py-2 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
             >
               <Upload size={13} />
-              <span>Upload Original</span>
+              <span>Upload Uncropped</span>
             </button>
           )}
           <button

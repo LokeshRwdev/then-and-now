@@ -14,6 +14,10 @@ import {
 } from "lucide-react";
 import AppImage from "@/components/ui/AppImage";
 import ImageCropper from "./ImageCropper";
+import {
+  compressImageFile,
+  UPLOAD_IMAGE_QUALITY,
+} from "@/lib/imageCompression";
 
 interface VercelImageUploaderProps {
   currentUrl?: string;
@@ -115,17 +119,21 @@ export default function VercelImageUploader({
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const uploadFile = async (file: File) => {
+  const uploadFile = async (file: File, options?: { alreadyCompressed?: boolean }) => {
     setIsUploading(true);
     setErrorMessage(null);
     setSuccessNotice(null);
 
     try {
+      const fileToUpload = options?.alreadyCompressed
+        ? file
+        : await compressImageFile(file, UPLOAD_IMAGE_QUALITY);
+
       const response = await fetch(
-        `/api/upload?filename=${encodeURIComponent(file.name)}`,
+        `/api/upload?filename=${encodeURIComponent(fileToUpload.name)}`,
         {
           method: "POST",
-          body: file,
+          body: fileToUpload,
         },
       );
 
@@ -346,7 +354,9 @@ export default function VercelImageUploader({
           recommendedAspectLabel={recommendedAspectLabel}
           sectionLabel={label}
           isProcessing={isUploading}
-          onCropComplete={uploadFile}
+          onCropComplete={(croppedFile) =>
+            uploadFile(croppedFile, { alreadyCompressed: true })
+          }
           onUseOriginal={
             pendingCrop.originalFile
               ? () => uploadFile(pendingCrop.originalFile!)
